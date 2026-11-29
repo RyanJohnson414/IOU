@@ -1,0 +1,150 @@
+{
+  "project_info": {
+    "project_number": "215653955383",
+    "project_id": "iou-app-91edc",
+    "storage_bucket": "iou-app-91edc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:215653955383:android:de72e3b9562697e2500cb2",
+        "android_client_info": {
+          "package_name": "com.mycompany.iouapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "215653955383-4puv7ij9c786lss1vsj78ov5j78aqrlg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mycompany.iouapp",
+            "certificate_hash": "321b2858ca6b43656f683d15b408d914c9a5e4b8"
+          }
+        },
+        {
+          "client_id": "215653955383-c91shgv3q7ube70ivpgs0l99r0r69rl9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mycompany.iouapp",
+            "certificate_hash": "9bbb3186b2189ef16d8f272bdab59362c395cbb4"
+          }
+        },
+        {
+          "client_id": "215653955383-e6mu3uf28pafdpjh3ad3r47esn22p0ha.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvw4rWOxBel-ZPOLql-JUYk8VFmjhT4Lo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "215653955383-e6mu3uf28pafdpjh3ad3r47esn22p0ha.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "215653955383-2gbi5gfd0stf99241v1tcdtu4cutgnuj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mycompany.iouapp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:215653955383:android:cef2f30580959a4f500cb2",
+        "android_client_info": {
+          "package_name": "edu.uri.csc305.F26T14"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "215653955383-ekf29gn5ht60uulvomp23v0gbcvmitm1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.uri.csc305.F26T14",
+            "certificate_hash": "9bbb3186b2189ef16d8f272bdab59362c395cbb4"
+          }
+        },
+        {
+          "client_id": "215653955383-e6mu3uf28pafdpjh3ad3r47esn22p0ha.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvw4rWOxBel-ZPOLql-JUYk8VFmjhT4Lo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "215653955383-e6mu3uf28pafdpjh3ad3r47esn22p0ha.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "215653955383-2gbi5gfd0stf99241v1tcdtu4cutgnuj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mycompany.iouapp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:215653955383:android:d47185ecfcdaa0bb500cb2",
+        "android_client_info": {
+          "package_name": "edu.uri.csc305.f26t14"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "215653955383-rjhfsp5jl0ssfl81924pusdp2m2230cg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.uri.csc305.f26t14",
+            "certificate_hash": "9bbb3186b2189ef16d8f272bdab59362c395cbb4"
+          }
+        },
+        {
+          "client_id": "215653955383-e6mu3uf28pafdpjh3ad3r47esn22p0ha.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvw4rWOxBel-ZPOLql-JUYk8VFmjhT4Lo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "215653955383-e6mu3uf28pafdpjh3ad3r47esn22p0ha.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "215653955383-2gbi5gfd0stf99241v1tcdtu4cutgnuj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mycompany.iouapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
