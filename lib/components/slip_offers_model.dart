@@ -8,11 +8,6 @@ class SlipOffersModel extends FlutterFlowModel<SlipOffersWidget> {
 
   IOUsRecord? slip;
 
-  ///  State fields for stateful widgets in this component.
-
-  // Stores action output result for [Backend Call - Read Document] action in slipOffers widget.
-  IOUsRecord? slipFetch;
-
   @override
   void initState(BuildContext context) {}
 

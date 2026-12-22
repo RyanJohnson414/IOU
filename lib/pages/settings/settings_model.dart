@@ -7,7 +7,16 @@ import 'settings_widget.dart' show SettingsWidget;
 import 'package:flutter/material.dart';
 
 class SettingsModel extends FlutterFlowModel<SettingsWidget> {
+  ///  Local state fields for this page.
+
+  String? profilePicture;
+
   ///  State fields for stateful widgets in this page.
+
+  bool isDataUploading_profilePicture = false;
+  FFUploadedFile uploadedLocalFile_profilePicture =
+      FFUploadedFile(bytes: Uint8List.fromList([]), originalFilename: '');
+  String uploadedFileUrl_profilePicture = '';
 
   // Model for SectionHeader.
   late SectionHeaderModel sectionHeaderModel1;

@@ -92,7 +92,8 @@ class _TopBar2WidgetState extends State<TopBar2Widget> {
                     onTap: () async {
                       context.safePop();
                     },
-                    child: widget.leadingIcon!,
+                    child: valueOrDefault<Widget>(
+                        widget.leadingIcon, const SizedBox.shrink()),
                   ),
                 Expanded(
                   flex: 1,

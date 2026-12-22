@@ -480,28 +480,32 @@ class _SendIOUWidgetState extends State<SendIOUWidget> {
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  wrapWithModel(
-                                    model: _model.slipNameModel,
-                                    updateCallback: () => safeSetState(() {}),
-                                    child: TextField3Widget(
-                                      label: 'Title',
-                                      labelPresent: true,
-                                      helper: '',
-                                      helperPresent: false,
-                                      leadingIcon: Icon(
-                                        Icons.edit_rounded,
-                                        color: FlutterFlowTheme.of(context)
-                                            .primaryText,
-                                        size: 24.0,
+                                  Padding(
+                                    padding: EdgeInsetsDirectional.fromSTEB(
+                                        0.0, 0.0, 0.0, 10.0),
+                                    child: wrapWithModel(
+                                      model: _model.slipNameModel,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: TextField3Widget(
+                                        label: 'Title',
+                                        labelPresent: true,
+                                        helper: '',
+                                        helperPresent: false,
+                                        leadingIcon: Icon(
+                                          Icons.edit_rounded,
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                          size: 24.0,
+                                        ),
+                                        leadingIconPresent: true,
+                                        trailingIconPresent: false,
+                                        hint: 'e.g., Friday Night Dinner',
+                                        value: '',
+                                        onChange: '',
+                                        onSubmit: '',
+                                        variant: 'outlined',
+                                        error: false,
                                       ),
-                                      leadingIconPresent: true,
-                                      trailingIconPresent: false,
-                                      hint: 'e.g., Friday Night Dinner',
-                                      value: '',
-                                      onChange: '',
-                                      onSubmit: '',
-                                      variant: 'outlined',
-                                      error: false,
                                     ),
                                   ),
                                   Column(
@@ -719,7 +723,7 @@ class _SendIOUWidgetState extends State<SendIOUWidget> {
                                 await NotificationsRecord.collection
                                     .doc()
                                     .set(createNotificationsRecordData(
-                                      title: 'New IOU Recieved',
+                                      title: 'new iOU sent',
                                       description:
                                           '${functions.getFirstName(valueOrDefault(currentUserDocument?.fullName, ''))} sent you an IOU for \'${_model.slipNameModel.inputTextController.text}\'',
                                       date: getCurrentTimestamp,

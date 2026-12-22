@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/backend/backend.dart';
 import '/components/button/button_widget.dart';
 import '/components/settle_request_review_widget.dart';
 import '/components/settle_up_popup_widget.dart';
@@ -6,6 +7,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'iou_item_ae8c4964_model.dart';
 export 'iou_item_ae8c4964_model.dart';
@@ -21,6 +23,8 @@ class IouItemAe8c4964Widget extends StatefulWidget {
     required this.recipient,
     this.slip,
     String? status,
+    required this.slipDoc,
+    required this.fullName,
   })  : this.date = date ?? 'Oct 24, 2023',
         this.title = title ?? 'Dinner at Kin Khao',
         this.value = value ?? '\$45.00',
@@ -36,6 +40,8 @@ class IouItemAe8c4964Widget extends StatefulWidget {
   final DocumentReference? recipient;
   final DocumentReference? slip;
   final String status;
+  final IOUsRecord? slipDoc;
+  final String? fullName;
 
   @override
   State<IouItemAe8c4964Widget> createState() => _IouItemAe8c4964WidgetState();
@@ -54,6 +60,13 @@ class _IouItemAe8c4964WidgetState extends State<IouItemAe8c4964Widget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => IouItemAe8c4964Model());
+
+    // On component load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.slipPull = await IOUsRecord.getDocumentOnce(widget.slip!);
+      _model.slipDoc = _model.slipPull;
+      safeSetState(() {});
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -209,23 +222,25 @@ class _IouItemAe8c4964WidgetState extends State<IouItemAe8c4964Widget> {
                             return;
                           }
 
-                          if (widget.status == 'pending_settle_offer') {
-                            if (widget.recipient != currentUserReference) {
-                              await showModalBottomSheet(
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                context: context,
-                                builder: (context) {
-                                  return Padding(
-                                    padding: MediaQuery.viewInsetsOf(context),
-                                    child: SettleRequestReviewWidget(
-                                      slip: widget.slip!,
-                                      sender: widget.recipient!,
-                                    ),
-                                  );
-                                },
-                              ).then((value) => safeSetState(() {}));
-                            }
+                          if ((widget.status == 'pending_settle_offer') &&
+                              (_model.slipDoc?.settleOfferSender !=
+                                  currentUserReference)) {
+                            await showModalBottomSheet(
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              context: context,
+                              builder: (context) {
+                                return Padding(
+                                  padding: MediaQuery.viewInsetsOf(context),
+                                  child: SettleRequestReviewWidget(
+                                    slip: widget.slipDoc!,
+                                    senderName: widget.fullName!,
+                                  ),
+                                );
+                              },
+                            ).then((value) => safeSetState(() {}));
+
+                            return;
                           } else {
                             return;
                           }

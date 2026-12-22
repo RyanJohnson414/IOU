@@ -3,6 +3,8 @@ import '/backend/backend.dart';
 import '/components/iou_item/iou_item_widget.dart';
 import '/components/n_p_spop_up/n_p_spop_up_widget.dart';
 import '/components/section_header/section_header_widget.dart';
+import '/components/settle_request_review_widget.dart';
+import '/components/settle_up_popup_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -375,23 +377,131 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                                                   final iouItemUsersRecord =
                                                       snapshot.data!;
 
-                                                  return IouItemWidget(
-                                                    key: Key(
-                                                        'Keyugd_${slipsOwedIndex}_of_${slipsOwed.length}'),
-                                                    date: dateTimeFormat(
-                                                        "MMMEd",
-                                                        slipsOwedItem
-                                                            .dateCreated),
-                                                    name: iouItemUsersRecord
-                                                        .fullName,
-                                                    title: slipsOwedItem.title,
-                                                    value: slipsOwedItem
-                                                        .monetaryValue
-                                                        .toString(),
-                                                    status:
-                                                        slipsOwedItem.status,
-                                                    imageUrl: iouItemUsersRecord
-                                                        .photoUrl,
+                                                  return InkWell(
+                                                    splashColor:
+                                                        Colors.transparent,
+                                                    focusColor:
+                                                        Colors.transparent,
+                                                    hoverColor:
+                                                        Colors.transparent,
+                                                    highlightColor:
+                                                        Colors.transparent,
+                                                    onTap: () async {
+                                                      if (slipsOwedItem
+                                                              .status ==
+                                                          'pending_settle') {
+                                                        await showModalBottomSheet(
+                                                          isScrollControlled:
+                                                              true,
+                                                          backgroundColor:
+                                                              Colors
+                                                                  .transparent,
+                                                          context: context,
+                                                          builder: (context) {
+                                                            return GestureDetector(
+                                                              onTap: () {
+                                                                FocusScope.of(
+                                                                        context)
+                                                                    .unfocus();
+                                                                FocusManager
+                                                                    .instance
+                                                                    .primaryFocus
+                                                                    ?.unfocus();
+                                                              },
+                                                              child: Padding(
+                                                                padding: MediaQuery
+                                                                    .viewInsetsOf(
+                                                                        context),
+                                                                child:
+                                                                    SettleUpPopupWidget(
+                                                                  slip: slipsOwedItem
+                                                                      .reference,
+                                                                  recipient:
+                                                                      slipsOwedItem
+                                                                          .owner,
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        ).then((value) =>
+                                                            safeSetState(
+                                                                () {}));
+                                                      } else {
+                                                        if (slipsOwedItem
+                                                                .status ==
+                                                            'settled') {
+                                                          return;
+                                                        }
+
+                                                        if ((slipsOwedItem
+                                                                    .status ==
+                                                                'pending_settle_offer') &&
+                                                            (slipsOwedItem
+                                                                    .settleOfferSender !=
+                                                                currentUserReference)) {
+                                                          await showModalBottomSheet(
+                                                            isScrollControlled:
+                                                                true,
+                                                            backgroundColor:
+                                                                Colors
+                                                                    .transparent,
+                                                            context: context,
+                                                            builder: (context) {
+                                                              return GestureDetector(
+                                                                onTap: () {
+                                                                  FocusScope.of(
+                                                                          context)
+                                                                      .unfocus();
+                                                                  FocusManager
+                                                                      .instance
+                                                                      .primaryFocus
+                                                                      ?.unfocus();
+                                                                },
+                                                                child: Padding(
+                                                                  padding: MediaQuery
+                                                                      .viewInsetsOf(
+                                                                          context),
+                                                                  child:
+                                                                      SettleRequestReviewWidget(
+                                                                    slip:
+                                                                        slipsOwedItem,
+                                                                    senderName:
+                                                                        iouItemUsersRecord
+                                                                            .fullName,
+                                                                  ),
+                                                                ),
+                                                              );
+                                                            },
+                                                          ).then((value) =>
+                                                              safeSetState(
+                                                                  () {}));
+                                                        } else {
+                                                          return;
+                                                        }
+                                                      }
+                                                    },
+                                                    child: IouItemWidget(
+                                                      key: Key(
+                                                          'Keyugd_${slipsOwedIndex}_of_${slipsOwed.length}'),
+                                                      date: dateTimeFormat(
+                                                          "MMMEd",
+                                                          slipsOwedItem
+                                                              .dateCreated),
+                                                      name: iouItemUsersRecord
+                                                          .fullName,
+                                                      title:
+                                                          slipsOwedItem.title,
+                                                      value: slipsOwedItem
+                                                          .monetaryValue
+                                                          .toString(),
+                                                      status:
+                                                          slipsOwedItem.status,
+                                                      imageUrl:
+                                                          iouItemUsersRecord
+                                                              .photoUrl,
+                                                      offerSender: slipsOwedItem
+                                                          .settleOfferSender,
+                                                    ),
                                                   );
                                                 },
                                               );

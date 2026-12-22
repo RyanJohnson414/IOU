@@ -152,6 +152,16 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: SendIOUWidget.routeName,
           path: SendIOUWidget.routePath,
           builder: (context, params) => SendIOUWidget(),
+        ),
+        FFRoute(
+          name: EditUsernameWidget.routeName,
+          path: EditUsernameWidget.routePath,
+          builder: (context, params) => EditUsernameWidget(),
+        ),
+        FFRoute(
+          name: EditNameWidget.routeName,
+          path: EditNameWidget.routePath,
+          builder: (context, params) => EditNameWidget(),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );

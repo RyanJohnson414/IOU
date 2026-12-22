@@ -430,7 +430,8 @@ class _DatePickerWidgetState extends State<DatePickerWidget> {
                       widget.leadingIconPresent,
                       true,
                     ))
-                      widget.leadingIcon!,
+                      valueOrDefault<Widget>(
+                          widget.leadingIcon, const SizedBox.shrink()),
                     Text(
                       _model.selectedDate != null
                           ? dateTimeFormat("M/d h:mm a", _model.selectedDate)
@@ -457,7 +458,8 @@ class _DatePickerWidgetState extends State<DatePickerWidget> {
                       widget.trailingIconPresent,
                       false,
                     ))
-                      widget.trailingIcon!,
+                      valueOrDefault<Widget>(
+                          widget.trailingIcon, const SizedBox.shrink()),
                   ].divide(SizedBox(width: 5.0)),
                 ),
               ),

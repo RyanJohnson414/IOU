@@ -86,6 +86,11 @@ class UsersRecord extends FirestoreRecord {
   bool get nPSprompted => _nPSprompted ?? false;
   bool hasNPSprompted() => _nPSprompted != null;
 
+  // "username_last_changed" field.
+  DateTime? _usernameLastChanged;
+  DateTime? get usernameLastChanged => _usernameLastChanged;
+  bool hasUsernameLastChanged() => _usernameLastChanged != null;
+
   void _initializeFields() {
     _email = snapshotData['email'] as String?;
     _username = snapshotData['username'] as String?;
@@ -101,6 +106,7 @@ class UsersRecord extends FirestoreRecord {
     _nPSscore = castToType<int>(snapshotData['NPSscore']);
     _nPScomment = snapshotData['NPScomment'] as String?;
     _nPSprompted = snapshotData['NPSprompted'] as bool?;
+    _usernameLastChanged = snapshotData['username_last_changed'] as DateTime?;
   }
 
   static CollectionReference get collection =>
@@ -147,6 +153,7 @@ Map<String, dynamic> createUsersRecordData({
   int? nPSscore,
   String? nPScomment,
   bool? nPSprompted,
+  DateTime? usernameLastChanged,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -161,6 +168,7 @@ Map<String, dynamic> createUsersRecordData({
       'NPSscore': nPSscore,
       'NPScomment': nPScomment,
       'NPSprompted': nPSprompted,
+      'username_last_changed': usernameLastChanged,
     }.withoutNulls,
   );
 
@@ -186,7 +194,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         listEquality.equals(e1?.friendRequests, e2?.friendRequests) &&
         e1?.nPSscore == e2?.nPSscore &&
         e1?.nPScomment == e2?.nPScomment &&
-        e1?.nPSprompted == e2?.nPSprompted;
+        e1?.nPSprompted == e2?.nPSprompted &&
+        e1?.usernameLastChanged == e2?.usernameLastChanged;
   }
 
   @override
@@ -204,7 +213,8 @@ class UsersRecordDocumentEquality implements Equality<UsersRecord> {
         const ListEquality().hash(e?.friendRequests),
         e?.nPSscore,
         e?.nPScomment,
-        e?.nPSprompted
+        e?.nPSprompted,
+        e?.usernameLastChanged
       ]);
 
   @override

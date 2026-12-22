@@ -13,3 +13,5 @@ export '/pages/settings/settings_widget.dart' show SettingsWidget;
 export '/pages/friend_requests/friend_requests_widget.dart'
     show FriendRequestsWidget;
 export '/pages/send_i_o_u/send_i_o_u_widget.dart' show SendIOUWidget;
+export '/edit_username/edit_username_widget.dart' show EditUsernameWidget;
+export '/edit_name/edit_name_widget.dart' show EditNameWidget;

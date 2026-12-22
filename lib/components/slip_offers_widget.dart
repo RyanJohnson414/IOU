@@ -10,10 +10,10 @@ export 'slip_offers_model.dart';
 class SlipOffersWidget extends StatefulWidget {
   const SlipOffersWidget({
     super.key,
-    required this.slipRef,
+    required this.slipDoc,
   });
 
-  final DocumentReference? slipRef;
+  final IOUsRecord? slipDoc;
 
   @override
   State<SlipOffersWidget> createState() => _SlipOffersWidgetState();
@@ -35,8 +35,7 @@ class _SlipOffersWidgetState extends State<SlipOffersWidget> {
 
     // On component load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
-      _model.slipFetch = await IOUsRecord.getDocumentOnce(widget.slipRef!);
-      _model.slip = _model.slipFetch;
+      _model.slip = widget.slipDoc;
       safeSetState(() {});
     });
 

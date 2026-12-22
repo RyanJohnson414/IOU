@@ -264,6 +264,7 @@ class _SettleUpPopupWidgetState extends State<SettleUpPopupWidget> {
                                   status: 'pending_settle_offer',
                                   settleOfferText: _model
                                       .textFieldModel.inputTextController.text,
+                                  settleOfferSender: currentUserReference,
                                 ),
                                 ...mapToFirestore(
                                   {
@@ -271,6 +272,28 @@ class _SettleUpPopupWidgetState extends State<SettleUpPopupWidget> {
                                   },
                                 ),
                               });
+                              for (int loop1Index = 0;
+                                  loop1Index >= 0;
+                                  loop1Index++) {
+                                final loop$1Items = _model.selectedSlips;
+                                if (loop1Index >= loop$1Items.length) break;
+                                final currentLoop1Item =
+                                    loop$1Items[loop1Index];
+
+                                await currentLoop1Item.update({
+                                  ...createIOUsRecordData(
+                                    status: 'pending_settle_offer',
+                                    settleOfferText: _model.textFieldModel
+                                        .inputTextController.text,
+                                    settleOfferSender: currentUserReference,
+                                  ),
+                                  ...mapToFirestore(
+                                    {
+                                      'settleOfferSlips': _model.selectedSlips,
+                                    },
+                                  ),
+                                });
+                              }
                               context.safePop();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(

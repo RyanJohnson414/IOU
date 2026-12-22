@@ -1,12 +1,10 @@
 import '/auth/firebase_auth/auth_util.dart';
-import '/backend/ai_agents/ai_agent.dart';
 import '/backend/backend.dart';
 import '/components/button/button_widget.dart';
 import '/components/iou_item_ae8c4964/iou_item_ae8c4964_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -57,24 +55,7 @@ class _FriendDetailsWidgetState extends State<FriendDetailsWidget> {
       safeSetState(() {});
       _model.friendDoc = await UsersRecord.getDocumentOnce(widget.friend!);
       _model.authDoc = await UsersRecord.getDocumentOnce(currentUserReference!);
-      await callAiAgent(
-        context: context,
-        prompt: valueOrDefault<String>(
-          functions.getAgentPrompt(
-              _model.slips.toList(), _model.authDoc!, _model.friendDoc!),
-          'test',
-        ),
-        threadId: 'ai-info',
-        agentCloudFunctionName: 'settleUp',
-        provider: 'GOOGLE',
-        agentJson:
-            '{\"status\":\"LIVE\",\"identifier\":{\"name\":\"settleUp\",\"key\":\"jnxfn\"},\"name\":\"settleUp \",\"description\":\"settles IOUs between users through AI reccomendations\",\"aiModel\":{\"provider\":\"GOOGLE\",\"model\":\"gemini-3.5-flash\",\"parameters\":{\"temperature\":{\"inputValue\":1},\"maxTokens\":{\"inputValue\":8192},\"topP\":{\"inputValue\":0.95}},\"messages\":[{\"role\":\"SYSTEM\",\"text\":\"Use the slips that are owed and sent between two users, the current user and the other user that is chosen by them. Apply a value to each IOU and compare where there would be an equivalent swap to settle them. Your response should be two sentences or less, you don\'t need to explain the swap just provide the recommendation. \"}]},\"requestOptions\":{\"requestTypes\":[\"PLAINTEXT\"]},\"responseOptions\":{\"responseType\":\"PLAINTEXT\"}}',
-        responseType: 'PLAINTEXT',
-      ).then((generatedText) {
-        safeSetState(() => _model.aiOutput = generatedText);
-      });
 
-      _model.aiSuggestion = _model.aiOutput;
       safeSetState(() {});
     });
 
@@ -746,6 +727,10 @@ class _FriendDetailsWidgetState extends State<FriendDetailsWidget> {
                                                           .reference,
                                                       status:
                                                           slipsOwedItem.status,
+                                                      slipDoc: slipsOwedItem,
+                                                      fullName:
+                                                          friendDetailsUsersRecord
+                                                              .fullName,
                                                     );
                                                   },
                                                 );
@@ -838,6 +823,10 @@ class _FriendDetailsWidgetState extends State<FriendDetailsWidget> {
                                                           .reference,
                                                       status:
                                                           slipsSentItem.status,
+                                                      slipDoc: slipsSentItem,
+                                                      fullName:
+                                                          friendDetailsUsersRecord
+                                                              .fullName,
                                                     );
                                                   },
                                                 );
@@ -940,6 +929,11 @@ class _FriendDetailsWidgetState extends State<FriendDetailsWidget> {
                                                               status:
                                                                   slipsSettledItem
                                                                       .status,
+                                                              slipDoc:
+                                                                  slipsSettledItem,
+                                                              fullName:
+                                                                  friendDetailsUsersRecord
+                                                                      .fullName,
                                                             );
                                                           },
                                                         );

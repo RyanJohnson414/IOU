@@ -58,7 +58,7 @@ class _NavItem5WidgetState extends State<NavItem5Widget> {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          widget.icon!,
+          valueOrDefault<Widget>(widget.icon, const SizedBox.shrink()),
           Text(
             valueOrDefault<String>(
               widget.label,

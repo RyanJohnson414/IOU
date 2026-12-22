@@ -93,7 +93,8 @@ class _TopBar3WidgetState extends State<TopBar3Widget> {
                     onTap: () async {
                       context.pushNamed(DashboardWidget.routeName);
                     },
-                    child: widget.leadingIcon!,
+                    child: valueOrDefault<Widget>(
+                        widget.leadingIcon, const SizedBox.shrink()),
                   ),
                 Expanded(
                   flex: 1,
@@ -165,7 +166,8 @@ class _TopBar3WidgetState extends State<TopBar3Widget> {
                   widget.trailingIconPresent,
                   true,
                 ))
-                  widget.trailingIcon!,
+                  valueOrDefault<Widget>(
+                      widget.trailingIcon, const SizedBox.shrink()),
               ].divide(SizedBox(width: 16.0)),
             ),
           ),

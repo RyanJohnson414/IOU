@@ -98,7 +98,8 @@ class _NotificationTileWidgetState extends State<NotificationTileWidget> {
                       borderRadius: BorderRadius.circular(9999.0),
                       shape: BoxShape.rectangle,
                     ),
-                    child: widget.icon!,
+                    child: valueOrDefault<Widget>(
+                        widget.icon, const SizedBox.shrink()),
                   ),
                   Expanded(
                     flex: 1,

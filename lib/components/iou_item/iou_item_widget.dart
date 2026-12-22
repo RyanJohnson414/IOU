@@ -1,3 +1,4 @@
+import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ class IouItemWidget extends StatefulWidget {
     String? value,
     String? status,
     String? imageUrl,
+    this.offerSender,
   })  : this.date = date ?? 'Yesterday',
         this.name = name ?? 'Alex Rivera',
         this.title = title ?? 'Dinner at Tacos',
@@ -28,6 +30,7 @@ class IouItemWidget extends StatefulWidget {
   final String value;
   final String status;
   final String imageUrl;
+  final DocumentReference? offerSender;
 
   @override
   State<IouItemWidget> createState() => _IouItemWidgetState();
@@ -239,9 +242,16 @@ class _IouItemWidgetState extends State<IouItemWidget> {
                                       'settled') {
                                     return FlutterFlowTheme.of(context)
                                         .success10;
-                                  } else if (widget.status ==
-                                      'pending_settle_offer') {
+                                  } else if ((widget.status ==
+                                          'pending_settle_offer') &&
+                                      (widget.offerSender ==
+                                          currentUserReference)) {
                                     return FlutterFlowTheme.of(context).info10;
+                                  } else if ((widget.status ==
+                                          'pending_settle_offer') &&
+                                      (widget.offerSender !=
+                                          currentUserReference)) {
+                                    return FlutterFlowTheme.of(context).accent1;
                                   } else {
                                     return FlutterFlowTheme.of(context)
                                         .warning10;
@@ -260,11 +270,18 @@ class _IouItemWidgetState extends State<IouItemWidget> {
                                   () {
                                     if (widget.status == 'pending_settle') {
                                       return 'Pending';
-                                    } else if (widget.status ==
-                                        'pending_settle_offer') {
-                                      return 'Pending Settle Offer';
+                                    } else if ((widget.status ==
+                                            'pending_settle_offer') &&
+                                        (widget.offerSender ==
+                                            currentUserReference)) {
+                                      return 'Pending Response to Settle Offer';
                                     } else if (widget.status == 'settled') {
                                       return 'Settled';
+                                    } else if ((widget.status ==
+                                            'pending_settle_offer') &&
+                                        (widget.offerSender !=
+                                            currentUserReference)) {
+                                      return 'View Settle Offer';
                                     } else {
                                       return 'pending';
                                     }
@@ -289,11 +306,20 @@ class _IouItemWidgetState extends State<IouItemWidget> {
                                               return FlutterFlowTheme.of(
                                                       context)
                                                   .success;
-                                            } else if (widget.status ==
-                                                'pending_settle_offer') {
+                                            } else if ((widget.status ==
+                                                    'pending_settle_offer') &&
+                                                (widget.offerSender ==
+                                                    currentUserReference)) {
                                               return FlutterFlowTheme.of(
                                                       context)
                                                   .info;
+                                            } else if ((widget.status ==
+                                                    'pending_settle_offer') &&
+                                                (widget.offerSender !=
+                                                    currentUserReference)) {
+                                              return FlutterFlowTheme.of(
+                                                      context)
+                                                  .primary;
                                             } else {
                                               return FlutterFlowTheme.of(
                                                       context)

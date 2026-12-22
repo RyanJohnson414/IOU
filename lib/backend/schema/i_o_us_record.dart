@@ -81,6 +81,11 @@ class IOUsRecord extends FirestoreRecord {
   List<DocumentReference> get settleOfferSlips => _settleOfferSlips ?? const [];
   bool hasSettleOfferSlips() => _settleOfferSlips != null;
 
+  // "settleOfferSender" field.
+  DocumentReference? _settleOfferSender;
+  DocumentReference? get settleOfferSender => _settleOfferSender;
+  bool hasSettleOfferSender() => _settleOfferSender != null;
+
   void _initializeFields() {
     _dateCreated = snapshotData['date_created'] as DateTime?;
     _type = snapshotData['type'] as String?;
@@ -95,6 +100,8 @@ class IOUsRecord extends FirestoreRecord {
     _title = snapshotData['title'] as String?;
     _settleOfferText = snapshotData['settleOfferText'] as String?;
     _settleOfferSlips = getDataList(snapshotData['settleOfferSlips']);
+    _settleOfferSender =
+        snapshotData['settleOfferSender'] as DocumentReference?;
   }
 
   static CollectionReference get collection =>
@@ -142,6 +149,7 @@ Map<String, dynamic> createIOUsRecordData({
   String? notes,
   String? title,
   String? settleOfferText,
+  DocumentReference? settleOfferSender,
 }) {
   final firestoreData = mapToFirestore(
     <String, dynamic>{
@@ -157,6 +165,7 @@ Map<String, dynamic> createIOUsRecordData({
       'notes': notes,
       'title': title,
       'settleOfferText': settleOfferText,
+      'settleOfferSender': settleOfferSender,
     }.withoutNulls,
   );
 
@@ -181,7 +190,8 @@ class IOUsRecordDocumentEquality implements Equality<IOUsRecord> {
         e1?.notes == e2?.notes &&
         e1?.title == e2?.title &&
         e1?.settleOfferText == e2?.settleOfferText &&
-        listEquality.equals(e1?.settleOfferSlips, e2?.settleOfferSlips);
+        listEquality.equals(e1?.settleOfferSlips, e2?.settleOfferSlips) &&
+        e1?.settleOfferSender == e2?.settleOfferSender;
   }
 
   @override
@@ -198,7 +208,8 @@ class IOUsRecordDocumentEquality implements Equality<IOUsRecord> {
         e?.notes,
         e?.title,
         e?.settleOfferText,
-        const ListEquality().hash(e?.settleOfferSlips)
+        const ListEquality().hash(e?.settleOfferSlips),
+        e?.settleOfferSender
       ]);
 
   @override

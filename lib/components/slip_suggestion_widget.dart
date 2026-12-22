@@ -122,7 +122,7 @@ class _SlipSuggestionWidgetState extends State<SlipSuggestionWidget> {
                           ),
                     ),
                     Text(
-                      widget.date!,
+                      valueOrDefault<String>(widget.date, ''),
                       style: FlutterFlowTheme.of(context).labelSmall.override(
                             font: GoogleFonts.jetBrainsMono(
                               fontWeight: FlutterFlowTheme.of(context)

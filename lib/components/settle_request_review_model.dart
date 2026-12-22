@@ -12,12 +12,26 @@ class SettleRequestReviewModel
 
   UsersRecord? sender;
 
+  bool? loaded = false;
+
+  List<IOUsRecord> settleOfferSlips = [];
+  void addToSettleOfferSlips(IOUsRecord item) => settleOfferSlips.add(item);
+  void removeFromSettleOfferSlips(IOUsRecord item) =>
+      settleOfferSlips.remove(item);
+  void removeAtIndexFromSettleOfferSlips(int index) =>
+      settleOfferSlips.removeAt(index);
+  void insertAtIndexInSettleOfferSlips(int index, IOUsRecord item) =>
+      settleOfferSlips.insert(index, item);
+  void updateSettleOfferSlipsAtIndex(
+          int index, Function(IOUsRecord) updateFn) =>
+      settleOfferSlips[index] = updateFn(settleOfferSlips[index]);
+
+  bool slipsLoaded = false;
+
   ///  State fields for stateful widgets in this component.
 
-  // Stores action output result for [Backend Call - Read Document] action in settleRequestReview widget.
-  IOUsRecord? slipFetch;
-  // Stores action output result for [Backend Call - Read Document] action in settleRequestReview widget.
-  UsersRecord? senderFetch;
+  // Stores action output result for [Custom Action - getSlipsFromRefs] action in settleRequestReview widget.
+  List<IOUsRecord>? settleOffers;
   // Model for Button.
   late Button7Model buttonModel1;
   // Model for Button.

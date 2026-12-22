@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:collection/collection.dart';
@@ -18,6 +18,7 @@ import '../main.dart';
 export 'lat_lng.dart';
 export 'place.dart';
 export 'uploaded_file.dart';
+export '../environment_values.dart';
 export 'flutter_flow_model.dart';
 export 'dart:math' show min, max;
 export 'dart:typed_data' show Uint8List;
@@ -521,6 +522,117 @@ extension StatefulWidgetExtensions on State<StatefulWidget> {
       // ignore: invalid_use_of_protected_member
       setState(fn);
     }
+  }
+}
+
+final Map<FocusNode, Object> _ffPasswordToggleTokens = {};
+
+/// Whether [focusNode] is briefly unfocused by `ffTogglePasswordVisibility`.
+/// Focus listeners skip the focus changes it makes while this is true.
+bool ffIsTogglingPasswordVisibility(FocusNode? focusNode) =>
+    _ffPasswordToggleTokens.containsKey(focusNode);
+
+/// Wraps a [listener] of [focusNode] so it skips the focus changes made by
+/// `ffTogglePasswordVisibility`.
+VoidCallback ffIgnorePasswordToggle(
+  FocusNode? focusNode,
+  VoidCallback listener,
+) =>
+    () {
+      if (!ffIsTogglingPasswordVisibility(focusNode)) {
+        listener();
+      }
+    };
+
+/// Whether [token] belongs to the latest toggle of [focusNode].
+bool _ffOwnsPasswordToggle(FocusNode focusNode, Object token) =>
+    identical(_ffPasswordToggleTokens[focusNode], token);
+
+/// Ends the toggle that owns [token]; a newer toggle keeps its mark.
+void _ffEndPasswordToggle(FocusNode focusNode, Object token) {
+  if (_ffOwnsPasswordToggle(focusNode, token)) {
+    _ffPasswordToggleTokens.remove(focusNode);
+  }
+}
+
+extension FFPasswordVisibilityToggle on State<StatefulWidget> {
+  /// Runs [toggle], which flips a text field's `obscureText`. The returned
+  /// future completes once [toggle] has run.
+  ///
+  /// On desktop web, a focused field's text input connection is closed while
+  /// `obscureText` changes, then the field is refocused with its selection
+  /// restored. The web engine stops delivering keystrokes to a field whose
+  /// configuration changes on a live connection
+  /// (https://github.com/flutter/flutter/issues/192102).
+  Future<void> ffTogglePasswordVisibility(
+    FocusNode? focusNode,
+    TextEditingController? controller,
+    VoidCallback toggle,
+  ) {
+    if (!_ffIsDesktopWeb || focusNode == null || !focusNode.hasFocus) {
+      toggle();
+      return Future.value();
+    }
+    final selection = controller?.selection;
+    final token = Object();
+    _ffPasswordToggleTokens[focusNode] = token;
+    focusNode.unfocus();
+    return WidgetsBinding.instance.endOfFrame.then((_) {
+      if (!mounted) {
+        _ffEndPasswordToggle(focusNode, token);
+        return;
+      }
+      toggle();
+      WidgetsBinding.instance.endOfFrame.then(
+        (_) => _ffRefocusPasswordField(focusNode, controller, selection, token),
+      );
+    });
+  }
+
+  bool get _ffIsDesktopWeb =>
+      kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux);
+
+  /// Gives focus back to the field unless it moved elsewhere meanwhile, in
+  /// which case the field's listeners hear about that blur once. A newer
+  /// toggle of the same field takes over the refocus and its selection.
+  void _ffRefocusPasswordField(
+    FocusNode focusNode,
+    TextEditingController? controller,
+    TextSelection? selection,
+    Object token,
+  ) {
+    if (!_ffOwnsPasswordToggle(focusNode, token)) {
+      return;
+    }
+    final currentFocus = FocusManager.instance.primaryFocus;
+    final focusMovedOn =
+        currentFocus != null && currentFocus is! FocusScopeNode;
+    if (!mounted || focusMovedOn) {
+      _ffEndPasswordToggle(focusNode, token);
+      if (mounted) {
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        focusNode.notifyListeners();
+      }
+      return;
+    }
+    focusNode.requestFocus();
+    WidgetsBinding.instance.endOfFrame.then((_) {
+      if (!_ffOwnsPasswordToggle(focusNode, token)) {
+        return;
+      }
+      _ffPasswordToggleTokens.remove(focusNode);
+      if (!mounted || controller == null || selection == null) {
+        return;
+      }
+      if (focusNode.hasFocus &&
+          selection.isValid &&
+          selection.end <= controller.text.length) {
+        controller.selection = selection;
+      }
+    });
   }
 }
 

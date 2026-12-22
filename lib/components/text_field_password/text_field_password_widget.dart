@@ -374,7 +374,8 @@ class _TextFieldPasswordWidgetState extends State<TextFieldPasswordWidget> {
                     widget.leadingIconPresent,
                     true,
                   ))
-                    widget.leadingIcon!,
+                    valueOrDefault<Widget>(
+                        widget.leadingIcon, const SizedBox.shrink()),
                   Expanded(
                     flex: 1,
                     child: TextFormField(
@@ -434,8 +435,12 @@ class _TextFieldPasswordWidgetState extends State<TextFieldPasswordWidget> {
                         focusedErrorBorder: InputBorder.none,
                         suffixIcon: InkWell(
                           onTap: () async {
-                            safeSetState(() => _model.inputVisibility =
-                                !_model.inputVisibility);
+                            await ffTogglePasswordVisibility(
+                              _model.inputFocusNode,
+                              _model.inputTextController,
+                              () => safeSetState(() => _model.inputVisibility =
+                                  !_model.inputVisibility),
+                            );
                           },
                           focusNode: _model.inputPasswordVisibilityFocusNode
                             ..skipTraversal = !(false),
@@ -498,7 +503,8 @@ class _TextFieldPasswordWidgetState extends State<TextFieldPasswordWidget> {
                     widget.trailingIconPresent,
                     false,
                   ))
-                    widget.trailingIcon!,
+                    valueOrDefault<Widget>(
+                        widget.trailingIcon, const SizedBox.shrink()),
                 ],
               ),
             ),

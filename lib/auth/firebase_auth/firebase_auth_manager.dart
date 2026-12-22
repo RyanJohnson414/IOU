@@ -26,6 +26,9 @@ class FirebasePhoneAuthManager extends ChangeNotifier {
   ConfirmationResult? webPhoneAuthConfirmationResult;
   // Used for handling verification codes for phone sign in.
   void Function(BuildContext)? _onCodeSent;
+  // Set by beginPhoneAuth: how a failed phone verification is reported.
+  void Function(String)? onError;
+  bool showErrorSnackbar = true;
 
   bool get triggerOnCodeSent => _triggerOnCodeSent ?? false;
   set triggerOnCodeSent(bool val) => _triggerOnCodeSent = val;
@@ -62,7 +65,11 @@ class FirebaseAuthManager extends AuthManager
   }
 
   @override
-  Future deleteUser(BuildContext context) async {
+  Future deleteUser(
+    BuildContext context, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) async {
     try {
       if (!loggedIn) {
         print('Error: delete user attempted with no logged in user!');
@@ -71,14 +78,16 @@ class FirebaseAuthManager extends AuthManager
       logFirebaseEvent("DELETE_USER");
       await currentUser?.delete();
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
+      final errorMsg = e.code == 'requires-recent-login'
+          ? 'Too long since most recent sign in. Sign in again before deleting your account.'
+          : 'Error: ${e.message!}';
+      if (showErrorSnackbar) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  'Too long since most recent sign in. Sign in again before deleting your account.')),
+          SnackBar(content: Text(errorMsg)),
         );
       }
+      onError?.call(errorMsg);
     }
   }
 
@@ -86,6 +95,8 @@ class FirebaseAuthManager extends AuthManager
   Future updateEmail({
     required String email,
     required BuildContext context,
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
   }) async {
     try {
       if (!loggedIn) {
@@ -94,14 +105,16 @@ class FirebaseAuthManager extends AuthManager
       }
       await currentUser?.updateEmail(email);
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
+      final errorMsg = e.code == 'requires-recent-login'
+          ? 'Too long since most recent sign in. Sign in again before updating your email.'
+          : 'Error: ${e.message!}';
+      if (showErrorSnackbar) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  'Too long since most recent sign in. Sign in again before updating your email.')),
+          SnackBar(content: Text(errorMsg)),
         );
       }
+      onError?.call(errorMsg);
     }
   }
 
@@ -109,6 +122,8 @@ class FirebaseAuthManager extends AuthManager
   Future updatePassword({
     required String newPassword,
     required BuildContext context,
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
   }) async {
     try {
       if (!loggedIn) {
@@ -117,12 +132,14 @@ class FirebaseAuthManager extends AuthManager
       }
       await currentUser?.updatePassword(newPassword);
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
+      final errorMsg = 'Error: ${e.message!}';
+      if (showErrorSnackbar) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.message!}')),
+          SnackBar(content: Text(errorMsg)),
         );
       }
+      onError?.call(errorMsg);
     }
   }
 
@@ -130,14 +147,20 @@ class FirebaseAuthManager extends AuthManager
   Future resetPassword({
     required String email,
     required BuildContext context,
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
   }) async {
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
     } on FirebaseAuthException catch (e) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.message!}')),
-      );
+      final errorMsg = 'Error: ${e.message!}';
+      if (showErrorSnackbar) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(errorMsg)),
+        );
+      }
+      onError?.call(errorMsg);
       return null;
     }
     ScaffoldMessenger.of(context).showSnackBar(
@@ -149,50 +172,104 @@ class FirebaseAuthManager extends AuthManager
   Future<BaseAuthUser?> signInWithEmail(
     BuildContext context,
     String email,
-    String password,
-  ) =>
+    String password, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
       _signInOrCreateAccount(
         context,
         () => emailSignInFunc(email, password),
         'EMAIL',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
       );
 
   @override
   Future<BaseAuthUser?> createAccountWithEmail(
     BuildContext context,
     String email,
-    String password,
-  ) =>
+    String password, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
       _signInOrCreateAccount(
         context,
         () => emailCreateAccountFunc(email, password),
         'EMAIL',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
       );
 
   @override
   Future<BaseAuthUser?> signInAnonymously(
-    BuildContext context,
-  ) =>
-      _signInOrCreateAccount(context, anonymousSignInFunc, 'ANONYMOUS');
+    BuildContext context, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
+      _signInOrCreateAccount(
+        context,
+        anonymousSignInFunc,
+        'ANONYMOUS',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
+      );
 
   @override
-  Future<BaseAuthUser?> signInWithApple(BuildContext context) =>
-      _signInOrCreateAccount(context, appleSignIn, 'APPLE');
+  Future<BaseAuthUser?> signInWithApple(
+    BuildContext context, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
+      _signInOrCreateAccount(
+        context,
+        appleSignIn,
+        'APPLE',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
+      );
 
   @override
-  Future<BaseAuthUser?> signInWithGoogle(BuildContext context) =>
-      _signInOrCreateAccount(context, googleSignInFunc, 'GOOGLE');
+  Future<BaseAuthUser?> signInWithGoogle(
+    BuildContext context, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
+      _signInOrCreateAccount(
+        context,
+        googleSignInFunc,
+        'GOOGLE',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
+      );
 
   @override
-  Future<BaseAuthUser?> signInWithGithub(BuildContext context) =>
-      _signInOrCreateAccount(context, githubSignInFunc, 'GITHUB');
+  Future<BaseAuthUser?> signInWithGithub(
+    BuildContext context, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
+      _signInOrCreateAccount(
+        context,
+        githubSignInFunc,
+        'GITHUB',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
+      );
 
   @override
   Future<BaseAuthUser?> signInWithJwtToken(
     BuildContext context,
-    String jwtToken,
-  ) =>
-      _signInOrCreateAccount(context, () => jwtTokenSignIn(jwtToken), 'JWT');
+    String jwtToken, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) =>
+      _signInOrCreateAccount(
+        context,
+        () => jwtTokenSignIn(jwtToken),
+        'JWT',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
+      );
 
   void handlePhoneAuthStateChanges(BuildContext context) {
     phoneAuthManager.addListener(() {
@@ -206,9 +283,13 @@ class FirebaseAuthManager extends AuthManager
             .update(() => phoneAuthManager.triggerOnCodeSent = false);
       } else if (phoneAuthManager.phoneAuthError != null) {
         final e = phoneAuthManager.phoneAuthError!;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error: ${e.message!}'),
-        ));
+        final errorMsg = 'Error: ${e.message!}';
+        if (phoneAuthManager.showErrorSnackbar) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(errorMsg),
+          ));
+        }
+        phoneAuthManager.onError?.call(errorMsg);
         phoneAuthManager.update(() => phoneAuthManager.phoneAuthError = null);
       }
     });
@@ -219,8 +300,14 @@ class FirebaseAuthManager extends AuthManager
     required BuildContext context,
     required String phoneNumber,
     required void Function(BuildContext) onCodeSent,
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
   }) async {
-    phoneAuthManager.update(() => phoneAuthManager.onCodeSent = onCodeSent);
+    phoneAuthManager.update(() {
+      phoneAuthManager.onCodeSent = onCodeSent;
+      phoneAuthManager.onError = onError;
+      phoneAuthManager.showErrorSnackbar = showErrorSnackbar;
+    });
     if (kIsWeb) {
       phoneAuthManager.webPhoneAuthConfirmationResult =
           await FirebaseAuth.instance.signInWithPhoneNumber(phoneNumber);
@@ -276,22 +363,34 @@ class FirebaseAuthManager extends AuthManager
   Future<BaseAuthUser?> verifySmsCode({
     required BuildContext context,
     required String smsCode,
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
   }) {
     if (kIsWeb) {
       final confirmationResult =
           phoneAuthManager.webPhoneAuthConfirmationResult;
       if (confirmationResult == null) {
-        return _handleMissingPhoneVerification(context);
+        return _handleMissingPhoneVerification(
+          context,
+          onError: onError,
+          showErrorSnackbar: showErrorSnackbar,
+        );
       }
       return _signInOrCreateAccount(
         context,
         () => confirmationResult.confirm(smsCode),
         'PHONE',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
       );
     } else {
       final verificationId = phoneAuthManager.phoneAuthVerificationCode;
       if (verificationId == null) {
-        return _handleMissingPhoneVerification(context);
+        return _handleMissingPhoneVerification(
+          context,
+          onError: onError,
+          showErrorSnackbar: showErrorSnackbar,
+        );
       }
       final authCredential = PhoneAuthProvider.credential(
         verificationId: verificationId,
@@ -301,6 +400,8 @@ class FirebaseAuthManager extends AuthManager
         context,
         () => FirebaseAuth.instance.signInWithCredential(authCredential),
         'PHONE',
+        onError: onError,
+        showErrorSnackbar: showErrorSnackbar,
       );
     }
   }
@@ -308,13 +409,19 @@ class FirebaseAuthManager extends AuthManager
   // Called when verifySmsCode runs without a verification code having been sent
   // (e.g. the code request failed). Surfaces a preset message instead of
   // crashing on a null verification id / confirmation result.
-  Future<BaseAuthUser?> _handleMissingPhoneVerification(BuildContext context) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content:
-              Text('Please request a verification code before verifying.')),
-    );
+  Future<BaseAuthUser?> _handleMissingPhoneVerification(
+    BuildContext context, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) {
+    final errorMsg = 'Please request a verification code before verifying.';
+    if (showErrorSnackbar) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMsg)),
+      );
+    }
+    onError?.call(errorMsg);
     return Future.value(null);
   }
 
@@ -323,8 +430,10 @@ class FirebaseAuthManager extends AuthManager
   Future<BaseAuthUser?> _signInOrCreateAccount(
     BuildContext context,
     Future<UserCredential?> Function() signInFunc,
-    String authProvider,
-  ) async {
+    String authProvider, {
+    void Function(String)? onError,
+    bool showErrorSnackbar = true,
+  }) async {
     try {
       final userCredential = await signInFunc();
       logFirebaseAuthEvent(userCredential?.user, authProvider);
@@ -344,10 +453,13 @@ class FirebaseAuthManager extends AuthManager
           'Error: The supplied auth credential is incorrect, malformed or has expired',
         _ => 'Error: ${e.message!}',
       };
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMsg)),
-      );
+      if (showErrorSnackbar) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(errorMsg)),
+        );
+      }
+      onError?.call(errorMsg);
       return null;
     }
   }

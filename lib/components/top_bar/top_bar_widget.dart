@@ -90,7 +90,8 @@ class _TopBarWidgetState extends State<TopBarWidget> {
                     onTap: () async {
                       context.safePop();
                     },
-                    child: widget.leadingIcon!,
+                    child: valueOrDefault<Widget>(
+                        widget.leadingIcon, const SizedBox.shrink()),
                   ),
                 Expanded(
                   flex: 1,
@@ -162,7 +163,8 @@ class _TopBarWidgetState extends State<TopBarWidget> {
                   widget.trailingIconPresent,
                   true,
                 ))
-                  widget.trailingIcon!,
+                  valueOrDefault<Widget>(
+                      widget.trailingIcon, const SizedBox.shrink()),
               ].divide(SizedBox(width: 16.0)),
             ),
           ),

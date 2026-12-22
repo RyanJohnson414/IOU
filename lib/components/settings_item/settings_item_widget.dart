@@ -68,7 +68,7 @@ class _SettingsItemWidgetState extends State<SettingsItemWidget> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  widget.icon!,
+                  valueOrDefault<Widget>(widget.icon, const SizedBox.shrink()),
                   Expanded(
                     flex: 1,
                     child: Text(

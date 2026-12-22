@@ -27,8 +27,6 @@ class FriendDetailsModel extends FlutterFlowModel<FriendDetailsWidget> {
   UsersRecord? friendDoc;
   // Stores action output result for [Backend Call - Read Document] action in FriendDetails widget.
   UsersRecord? authDoc;
-  // Stores action output result for [AI Agent - Send Message to settleUp ] action in FriendDetails widget.
-  String? aiOutput;
   // Model for Button.
   late ButtonModel buttonModel1;
   // Model for Button.

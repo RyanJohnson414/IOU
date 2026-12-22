@@ -77,7 +77,7 @@ class _FriendRowWidgetState extends State<FriendRowWidget> {
               image: DecorationImage(
                 fit: BoxFit.cover,
                 image: Image.network(
-                  widget.imageUrl!,
+                  valueOrDefault<String>(widget.imageUrl, ''),
                 ).image,
               ),
               shape: BoxShape.circle,

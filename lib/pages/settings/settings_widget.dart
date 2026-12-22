@@ -1,12 +1,17 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/backend/backend.dart';
+import '/backend/firebase_storage/storage.dart';
+import '/components/change_name_sheet_widget.dart';
 import '/components/change_password_popup_widget.dart';
 import '/components/section_header/section_header_widget.dart';
 import '/components/settings_item/settings_item_widget.dart';
 import '/components/switch_component/switch_component_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/upload_data.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'settings_model.dart';
 export 'settings_model.dart';
@@ -30,6 +35,12 @@ class _SettingsWidgetState extends State<SettingsWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => SettingsModel());
+
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      _model.profilePicture = currentUserPhoto;
+      safeSetState(() {});
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -145,23 +156,114 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       alignment: AlignmentDirectional(0.0, 0.0),
                                       children: [
                                         AuthUserStreamWidget(
-                                          builder: (context) => Container(
-                                            width: 80.0,
-                                            height: 80.0,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary10,
-                                              image: DecorationImage(
-                                                fit: BoxFit.cover,
-                                                image: Image.network(
-                                                  currentUserPhoto,
-                                                ).image,
+                                          builder: (context) => InkWell(
+                                            splashColor: Colors.transparent,
+                                            focusColor: Colors.transparent,
+                                            hoverColor: Colors.transparent,
+                                            highlightColor: Colors.transparent,
+                                            onTap: () async {
+                                              final selectedMedia =
+                                                  await selectMediaWithSourceBottomSheet(
+                                                context: context,
+                                                allowPhoto: true,
+                                              );
+                                              if (selectedMedia != null &&
+                                                  selectedMedia.every((m) =>
+                                                      validateFileFormat(
+                                                          m.storagePath,
+                                                          context))) {
+                                                safeSetState(() => _model
+                                                        .isDataUploading_profilePicture =
+                                                    true);
+                                                var selectedUploadedFiles =
+                                                    <FFUploadedFile>[];
+
+                                                var downloadUrls = <String>[];
+                                                try {
+                                                  selectedUploadedFiles =
+                                                      selectedMedia
+                                                          .map((m) =>
+                                                              FFUploadedFile(
+                                                                name: m
+                                                                    .storagePath
+                                                                    .split('/')
+                                                                    .last,
+                                                                bytes: m.bytes,
+                                                                height: m
+                                                                    .dimensions
+                                                                    ?.height,
+                                                                width: m
+                                                                    .dimensions
+                                                                    ?.width,
+                                                                blurHash:
+                                                                    m.blurHash,
+                                                                originalFilename:
+                                                                    m.originalFilename,
+                                                              ))
+                                                          .toList();
+
+                                                  downloadUrls =
+                                                      (await Future.wait(
+                                                    selectedMedia.map(
+                                                      (m) async =>
+                                                          await uploadData(
+                                                              m.storagePath,
+                                                              m.bytes),
+                                                    ),
+                                                  ))
+                                                          .where(
+                                                              (u) => u != null)
+                                                          .map((u) => u!)
+                                                          .toList();
+                                                } finally {
+                                                  _model.isDataUploading_profilePicture =
+                                                      false;
+                                                }
+                                                if (selectedUploadedFiles
+                                                            .length ==
+                                                        selectedMedia.length &&
+                                                    downloadUrls.length ==
+                                                        selectedMedia.length) {
+                                                  safeSetState(() {
+                                                    _model.uploadedLocalFile_profilePicture =
+                                                        selectedUploadedFiles
+                                                            .first;
+                                                    _model.uploadedFileUrl_profilePicture =
+                                                        downloadUrls.first;
+                                                  });
+                                                } else {
+                                                  safeSetState(() {});
+                                                  return;
+                                                }
+                                              }
+
+                                              await currentUserReference!
+                                                  .update(createUsersRecordData(
+                                                photoUrl: _model
+                                                    .uploadedFileUrl_profilePicture,
+                                              ));
+                                              _model.profilePicture =
+                                                  currentUserPhoto;
+                                              safeSetState(() {});
+                                            },
+                                            child: Container(
+                                              width: 80.0,
+                                              height: 80.0,
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primary10,
+                                                image: DecorationImage(
+                                                  fit: BoxFit.cover,
+                                                  image: Image.network(
+                                                    currentUserPhoto,
+                                                  ).image,
+                                                ),
+                                                shape: BoxShape.circle,
                                               ),
-                                              shape: BoxShape.circle,
+                                              alignment: AlignmentDirectional(
+                                                  0.0, 0.0),
                                             ),
-                                            alignment:
-                                                AlignmentDirectional(0.0, 0.0),
                                           ),
                                         ),
                                       ],
@@ -268,19 +370,47 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                         ),
                       ),
                       AuthUserStreamWidget(
-                        builder: (context) => wrapWithModel(
-                          model: _model.settingsItemModel2,
-                          updateCallback: () => safeSetState(() {}),
-                          child: SettingsItemWidget(
-                            icon: Icon(
-                              Icons.badge_rounded,
-                              color: FlutterFlowTheme.of(context).secondaryText,
-                              size: 22.0,
+                        builder: (context) => InkWell(
+                          splashColor: Colors.transparent,
+                          focusColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          onTap: () async {
+                            await showModalBottomSheet(
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              enableDrag: false,
+                              context: context,
+                              builder: (context) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    FocusScope.of(context).unfocus();
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                  },
+                                  child: Padding(
+                                    padding: MediaQuery.viewInsetsOf(context),
+                                    child: ChangeNameSheetWidget(),
+                                  ),
+                                );
+                              },
+                            ).then((value) => safeSetState(() {}));
+                          },
+                          child: wrapWithModel(
+                            model: _model.settingsItemModel2,
+                            updateCallback: () => safeSetState(() {}),
+                            child: SettingsItemWidget(
+                              icon: Icon(
+                                Icons.badge_rounded,
+                                color:
+                                    FlutterFlowTheme.of(context).secondaryText,
+                                size: 22.0,
+                              ),
+                              label: 'Full Name',
+                              destructive: false,
+                              value: valueOrDefault(
+                                  currentUserDocument?.fullName, ''),
                             ),
-                            label: 'Full Name',
-                            destructive: false,
-                            value: valueOrDefault(
-                                currentUserDocument?.fullName, ''),
                           ),
                         ),
                       ),
